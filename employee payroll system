@@ -1,0 +1,117 @@
+import java.io.*;
+import java.util.*;
+
+class Employee implements Serializable {
+    private int id;
+    private String name;
+    private double basicSalary;
+    private double bonus;
+    private double taxPercent;
+
+    public Employee(int id, String name, double basicSalary, double bonus, double taxPercent) {
+        this.id = id;
+        this.name = name;
+        this.basicSalary = basicSalary;
+        this.bonus = bonus;
+        this.taxPercent = taxPercent;
+    }
+
+    public double calculateNetSalary() {
+        double gross = basicSalary + bonus;
+        double tax = gross * (taxPercent / 100);
+        return gross - tax;
+    }
+
+    public String toString() {
+        return String.format("ID: %d | Name: %s | Net Salary: %.2f", id, name, calculateNetSalary());
+    }
+
+    public int getId() {
+        return id;
+    }
+}
+
+public class EmployeePayrollSystem {
+    private static final String FILE_NAME = "employees.dat";
+    private static ArrayList<Employee> employees = new ArrayList<>();
+
+    public static void main(String[] args) {
+        loadData();
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("\n==== Employee Payroll System ====");
+            System.out.println("1. Add Employee");
+            System.out.println("2. View Employees");
+            System.out.println("3. Save & Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    addEmployee(sc);
+                    break;
+                case 2:
+                    displayEmployees();
+                    break;
+                case 3:
+                    saveData();
+                    System.out.println("Data saved. Exiting... Thank you for using this project");
+                    break;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        } while (choice != 3);
+
+        sc.close();
+    }
+
+    private static void addEmployee(Scanner sc) {
+        System.out.print("Enter ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Basic Salary: ");
+        double basic = sc.nextDouble();
+        System.out.print("Enter Bonus: ");
+        double bonus = sc.nextDouble();
+        System.out.print("Enter Tax Percent: ");
+        double tax = sc.nextDouble();
+
+        employees.add(new Employee(id, name, basic, bonus, tax));
+        System.out.println("Employee added successfully!");
+    }
+
+    private static void displayEmployees() {
+        if (employees.isEmpty()) {
+            System.out.println("No employee records found!");
+        } else {
+            System.out.println("\n--- Employee Details ---");
+            for (Employee e : employees) {
+                System.out.println(e);
+            }
+        }
+    }
+
+    private static void saveData() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
+            oos.writeObject(employees);
+        } catch (IOException e) {
+            System.out.println("Error saving data: " + e.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void loadData() {
+        File file = new File(FILE_NAME);
+        if (!file.exists()) return;
+
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
+            employees = (ArrayList<Employee>) ois.readObject();
+        } catch (Exception e) {
+            System.out.println("Error loading data: " + e.getMessage());
+        }
+    }
+}
